@@ -13,7 +13,8 @@ public static class LojaEndpoints
         app.MapGet("/produtos", (string? busca, Db db) =>
         {
             using var conexao = db.Abrir();
-            return Results.Ok(conexao.Query<Produto>($"SELECT * FROM Produtos WHERE Nome LIKE '%{busca}%'"));
+            return Results.Ok(conexao.Query<Produto>(
+                "SELECT * FROM Produtos WHERE Nome LIKE @Busca", new { Busca = $"%{busca}%" }));
         });
 
         app.MapPost("/clientes", (CadastroClienteRequest req, Db db, SenhaService senhas) =>

@@ -16,7 +16,10 @@ builder.Services.AddScoped<PedidoService>();
 builder.Services.AddHttpClient<PagamentoClient>(http =>
 {
     http.BaseAddress = new Uri(builder.Configuration["Pagamento:UrlBase"]!);
-    http.DefaultRequestHeaders.Add("Authorization", "Bearer " + builder.Configuration["Pagamento:ApiKey"]);
+    // A chave do gateway vem de user-secrets (dev) ou da variável Pagamento__ApiKey (produção).
+    var apiKey = builder.Configuration["Pagamento:ApiKey"]
+        ?? throw new InvalidOperationException("Configure Pagamento:ApiKey (user-secrets ou variável de ambiente Pagamento__ApiKey).");
+    http.DefaultRequestHeaders.Add("Authorization", "Bearer " + apiKey);
 });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

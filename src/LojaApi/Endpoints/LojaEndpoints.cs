@@ -8,6 +8,8 @@ namespace LojaApi.Endpoints;
 
 public static class LojaEndpoints
 {
+    private static readonly HashSet<string> ExtensoesPermitidas = [".jpg", ".jpeg", ".png", ".webp"];
+
     public static void MapearLoja(this WebApplication app)
     {
         app.MapGet("/produtos", (string? busca, Db db) =>
@@ -41,16 +43,27 @@ public static class LojaEndpoints
             return resultado.Sucesso ? Results.Ok(resultado) : Results.BadRequest(resultado);
         }).RequireAuthorization();
 
-        // Upload da foto do produto: salva o arquivo com o nome enviado pelo cliente.
+        // Upload da foto do produto: o nome gravado em disco é gerado pelo servidor,
+        // e só extensões de imagem conhecidas são aceitas.
         app.MapPost("/produtos/fotos", async (HttpRequest request, IWebHostEnvironment env) =>
         {
-            var file = request.Form.Files[0];
-            var pasta = Path.Combine(env.ContentRootPath, "uploads");
+            var envio = request.Form.Files.FirstOrDefault();
+            if (envio is null || envio.Length == 0 || envio.Length > 2_000_000)
+                return Results.BadRequest("Envie uma imagem de até 2 MB.");
+
+            var extensao = Path.GetExtension(Path.GetFileName(envio.FileName)).ToLowerInvariant();
+            if (!ExtensoesPermitidas.Contains(extensao))
+                return Results.BadRequest("Extensão não permitida.");
+
+            var pasta = Path.GetFullPath(Path.Combine(env.ContentRootPath, "uploads"));
             Directory.CreateDirectory(pasta);
-            var path = Path.Combine(pasta, file.FileName);
-            using var stream = File.Create(path);
-            await file.CopyToAsync(stream);
-            return Results.Created($"/uploads/{file.FileName}", new { arquivo = file.FileName });
+            var destino = Path.GetFullPath(Path.Combine(pasta, Guid.NewGuid().ToString("N") + extensao));
+            if (!destino.StartsWith(pasta + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                return Results.BadRequest("Caminho inválido.");
+
+            await using var stream = File.Create(destino);
+            await envio.CopyToAsync(stream);
+            return Results.Created($"/uploads/{Path.GetFileName(destino)}", new { arquivo = Path.GetFileName(destino) });
         });
     }
 }

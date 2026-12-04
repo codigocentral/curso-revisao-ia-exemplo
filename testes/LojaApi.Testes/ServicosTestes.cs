@@ -12,7 +12,7 @@ namespace LojaApi.Testes;
 public class ServicosTestes
 {
     private static TokenService CriarTokenService() => new(new ConfigurationBuilder()
-        .AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:Chave"] = "chave-apenas-para-testes-0123456789abcdef" })
+        .AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:Chave"] = "chave-de-teste-chave-de-teste-chave-de-teste" })
         .Build());
 
     [Fact]
@@ -45,7 +45,7 @@ public class ServicosTestes
     }
 
     [Fact]
-    public void GerarTokenRedefinicaoSenha_TemTrintaEDoisCaracteresEValoresDiferentes()
+    public void Redefinicao_Gera32Caracteres()
     {
         var tokens = CriarTokenService();
         var primeiro = tokens.GerarTokenRedefinicaoSenha();
@@ -87,7 +87,7 @@ public class ServicosTestes
                 conexao.Execute("INSERT INTO Clientes (Id, Nome, Email, SenhaHash) VALUES (1, 'Ana', 'ana@loja.example', 'x')");
             }
 
-            var servico = new PedidoService(db, new PagamentoClient(new HttpClient(), NullLogger<PagamentoClient>.Instance),
+            var servico = new PedidoService(db, new PagamentoClient(new HttpClient(new GatewayFalso()) { BaseAddress = new Uri("https://gateway.invalid/") }, NullLogger<PagamentoClient>.Instance),
                 new EmailFalso(), NullLogger<PedidoService>.Instance);
 
             var resultado = await servico.FecharPedidoAsync(new FecharPedidoRequest(1, [new ItemPedidoRequest(1, 9999)], "4111111111111111", null));
@@ -99,6 +99,13 @@ public class ServicosTestes
         {
             File.Delete(caminhoBanco);
         }
+    }
+
+    /// <summary>Gateway de mentira: o teste não deve cobrar nada, então qualquer chamada recusa o pagamento.</summary>
+    private sealed class GatewayFalso : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.PaymentRequired));
     }
 
     private sealed class EmailFalso : IEmailService

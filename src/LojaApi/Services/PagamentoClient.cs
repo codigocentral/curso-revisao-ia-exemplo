@@ -22,9 +22,11 @@ public class PagamentoClient
             var resposta = _http.PostAsJsonAsync("cobrancas", new { cartao = numeroCartao, valor }).Result;
             return resposta.IsSuccessStatusCode;
         }
-        catch (Exception)
+        catch (HttpRequestException ex)
         {
+            // Falha de rede: registra o motivo e trata como cobrança não efetuada.
+            _log.LogError(ex, "Falha ao chamar o gateway de pagamento");
+            return false;
         }
-        return false;
     }
 }

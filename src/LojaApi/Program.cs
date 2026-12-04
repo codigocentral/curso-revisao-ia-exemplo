@@ -27,11 +27,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         opcoes.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = false,
-            ValidateIssuerSigningKey = false,
-            RequireSignedTokens = false,
+            ValidateIssuer = true,
+            ValidIssuer = "loja-api",
+            ValidateAudience = true,
+            ValidAudience = "loja-clientes",
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            RequireSignedTokens = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
             IssuerSigningKey = tokenService.ChaveDeAssinatura
         };
     });

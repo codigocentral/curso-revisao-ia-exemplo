@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.1",
+  "scope": "committed",
+  "base_ref": "origin-main",
+  "head_ref": "HEAD",
+  "comparison_base": "1bc2918981b02f66e74778fa6a0f3798bb84c821",
+  "files_changed": 11,
+  "lines_added": 281,
+  "lines_removed": 108,
+  "total_issues": 1,
+  "issues_by_severity": {
+    "high": 1
+  },
+  "issues": [
+    {
+      "file_path": "testes/LojaApi.Testes/ServicosTestes.cs",
+      "line_start": 91,
+      "line_end": 91,
+      "severity": "high",
+      "category": "security",
+      "title": "HttpClient created directly",
+      "description": "HttpClient created directly instead of using IHttpClientFactory. [CWE: CWE-400] [OWASP: A05:2021] [CWE: CWE-400]",
+      "suggestion": "Inject IHttpClientFactory and create named or typed clients.",
+      "code_snippet": "var servico = new PedidoService(db, new PagamentoClient(new HttpClient(new GatewayFalso()) { BaseAddress = new Uri(\"https://gateway.invalid/\") }, NullLogger<PagamentoClient>.Instance),",
+      "confidence": 0.85,
+      "source": "static",
+      "rule_id": "SCR-CS-HTTP-001"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "src/LojaApi/Auth/TokenService.cs",
+      "status": "M",
+      "additions": 19,
+      "deletions": 9
+    },
+    {
+      "path": "src/LojaApi/Endpoints/LojaEndpoints.cs",
+      "status": "M",
+      "additions": 43,
+      "deletions": 15
+    },
+    {
+      "path": "src/LojaApi/LojaApi.csproj",
+      "status": "M",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "src/LojaApi/Program.cs",
+      "status": "M",
+      "additions": 17,
+      "deletions": 8
+    },
+    {
+      "path": "src/LojaApi/Services/CalculadoraDeDesconto.cs",
+      "status": "A",
+      "additions": 27,
+      "deletions": 0
+    },
+    {
+      "path": "src/LojaApi/Services/EmailService.cs",
+      "status": "M",
+      "additions": 3,
+      "deletions": 3
+    },
+    {
+      "path": "src/LojaApi/Services/PagamentoClient.cs",
+      "status": "M",
+      "additions": 6,
+      "deletions": 4
+    },
+    {
+      "path": "src/LojaApi/Services/PedidoService.cs",
+      "status": "M",
+      "additions": 69,
+      "deletions": 52
+    },
+    {
+      "path": "src/LojaApi/Services/SenhaService.cs",
+      "status": "M",
+      "additions": 8,
+      "deletions": 9
+    },
+    {
+      "path": "src/LojaApi/appsettings.json",
+      "status": "M",
+      "additions": 2,
+      "deletions": 3
+    },
+    {
+      "path": "testes/LojaApi.Testes/ServicosTestes.cs",
+      "status": "M",
+      "additions": 86,
+      "deletions": 5
+    }
+  ],
+  "duration_seconds": 3.639012375
+}

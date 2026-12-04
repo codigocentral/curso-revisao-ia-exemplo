@@ -1,0 +1,29 @@
+# Barra o merge quando o Scrutin aponta problema critical, high ou medium.
+# Plano Free, sem IA e sem conta: a análise roda inteira dentro do job.
+stages:
+  - qualidade
+
+scrutin:
+  stage: qualidade
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  variables:
+    GIT_DEPTH: "0"            # a análise incremental precisa do histórico da branch base
+    SCRUTIN_VERSION: "0.1.152"
+    SCRUTIN_SETUP: "cli"
+    SCRUTIN_INSTALL_DIR: "$CI_PROJECT_DIR/.scrutin-bin"
+  before_script:
+    - curl -fsSL -o instalar-scrutin.sh https://get.scrutin.dev/agent
+    - bash instalar-scrutin.sh
+    - export PATH="$SCRUTIN_INSTALL_DIR:$PATH"
+    - scrutin version --no-banner
+  script:
+    - |
+      if [ -n "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+        ci/scrutin-gate.sh "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+      else
+        ci/scrutin-gate.sh
+      fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,0 +1,34 @@
+# Barra o merge quando o Scrutin aponta problema critical, high ou medium.
+# Plano Free, sem IA e sem conta: a análise roda inteira dentro do job.
+name: Scrutin
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  scrutin:
+    runs-on: ubuntu-latest
+    env:
+      SCRUTIN_VERSION: "0.1.152"
+      SCRUTIN_SETUP: cli
+      SCRUTIN_INSTALL_DIR: ${{ github.workspace }}/.scrutin-bin
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0 # a análise incremental precisa do histórico da branch base
+
+      - name: Instalar o Scrutin
+        run: |
+          curl -fsSL -o instalar-scrutin.sh https://get.scrutin.dev/agent
+          bash instalar-scrutin.sh
+          echo "$SCRUTIN_INSTALL_DIR" >> "$GITHUB_PATH"
+
+      - name: Barrar por gravidade
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ci/scrutin-gate.sh "origin/${{ github.base_ref }}"
+          else
+            ci/scrutin-gate.sh
+          fi

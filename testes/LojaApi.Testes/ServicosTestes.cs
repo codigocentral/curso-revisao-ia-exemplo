@@ -49,6 +49,24 @@ public class ServicosTestes
         Assert.NotEqual(primeiro, tokens.GerarTokenRedefinicaoSenha());
     }
 
+    [Theory]
+    [InlineData(100, null, 100)]
+    [InlineData(300, null, 285)]
+    [InlineData(600, null, 540)]
+    [InlineData(150, "PRIMEIRA", 130)]
+    [InlineData(80, "PRIMEIRA", 64)]
+    [InlineData(100, "FRETEGRATIS", 85)]
+    public void Desconto_AplicaFaixaECupom(decimal subtotal, string? cupom, decimal esperado)
+    {
+        Assert.Equal(esperado, CalculadoraDeDesconto.Aplicar(subtotal, cupom));
+    }
+
+    [Fact]
+    public void Desconto_CupomInexistente_RetornaNulo()
+    {
+        Assert.Null(CalculadoraDeDesconto.Aplicar(100, "NAOEXISTE"));
+    }
+
     [Fact]
     public void FecharPedido_EstoqueInsuficiente_RetornaErro()
     {

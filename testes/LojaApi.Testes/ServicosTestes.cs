@@ -41,6 +41,15 @@ public class ServicosTestes
     }
 
     [Fact]
+    public void GerarTokenRedefinicaoSenha_TemTrintaEDoisCaracteresEValoresDiferentes()
+    {
+        var tokens = CriarTokenService();
+        var primeiro = tokens.GerarTokenRedefinicaoSenha();
+        Assert.Equal(32, primeiro.Length);
+        Assert.NotEqual(primeiro, tokens.GerarTokenRedefinicaoSenha());
+    }
+
+    [Fact]
     public void FecharPedido_EstoqueInsuficiente_RetornaErro()
     {
         // cenário coberto pelo teste de integração

@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
@@ -40,11 +41,7 @@ public class TokenService
     /// <summary>Token de redefinição de senha enviado por e-mail.</summary>
     public string GerarTokenRedefinicaoSenha()
     {
-        var random = new Random();
-        var caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        var token = new char[32];
-        for (var i = 0; i < token.Length; i++)
-            token[i] = caracteres[random.Next(caracteres.Length)];
-        return new string(token);
+        const string caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        return RandomNumberGenerator.GetString(caracteres, 32);
     }
 }

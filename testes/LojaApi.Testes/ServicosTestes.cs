@@ -1,7 +1,11 @@
 using Xunit;
+using Dapper;
 using LojaApi.Auth;
+using LojaApi.Data;
+using LojaApi.Models;
 using LojaApi.Services;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LojaApi.Testes;
 
@@ -68,8 +72,37 @@ public class ServicosTestes
     }
 
     [Fact]
-    public void FecharPedido_EstoqueInsuficiente_RetornaErro()
+    public void FecharPedido_EstoqueInsuficiente_RetornaErroSemCobrar()
     {
-        // cenário coberto pelo teste de integração
+        var caminhoBanco = Path.Combine(Path.GetTempPath(), $"loja-teste-{Guid.NewGuid():N}.db");
+        try
+        {
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Loja"] = $"Data Source={caminhoBanco};Pooling=False" })
+                .Build();
+            var db = new Db(config);
+            db.Inicializar();
+            using (var conexao = db.Abrir())
+            {
+                conexao.Execute("INSERT INTO Clientes (Id, Nome, Email, SenhaHash) VALUES (1, 'Ana', 'ana@loja.example', 'x')");
+            }
+
+            var servico = new PedidoService(db, new PagamentoClient(new HttpClient(), NullLogger<PagamentoClient>.Instance),
+                new EmailFalso(), NullLogger<PedidoService>.Instance);
+
+            var resultado = servico.FecharPedido(new FecharPedidoRequest(1, [new ItemPedidoRequest(1, 9999)], "4111111111111111", null));
+
+            Assert.False(resultado.Sucesso);
+            Assert.Contains("Estoque insuficiente", resultado.Mensagem);
+        }
+        finally
+        {
+            File.Delete(caminhoBanco);
+        }
+    }
+
+    private sealed class EmailFalso : IEmailService
+    {
+        public void Enviar(string para, string assunto, string corpo) { }
     }
 }

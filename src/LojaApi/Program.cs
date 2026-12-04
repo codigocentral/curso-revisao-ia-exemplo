@@ -14,6 +14,7 @@ builder.Services.AddSingleton(tokenService);
 builder.Services.AddSingleton<SenhaService>();
 builder.Services.AddSingleton<IEmailService, EmailService>();
 builder.Services.AddScoped<PedidoService>();
+builder.Services.AddScoped<CupomService>();
 builder.Services.AddHttpClient<PagamentoClient>(http =>
 {
     http.BaseAddress = new Uri(builder.Configuration["Pagamento:UrlBase"]!);
@@ -53,6 +54,7 @@ app.UseAuthentication();
 // scrutin-ignore-next-line SCR-CS-ASPNET-AUTHN-001 - Falso positivo: UseAuthentication() está na linha anterior
 app.UseAuthorization();
 app.MapearLoja();
+app.MapearCupons();
 
 app.Run();
 

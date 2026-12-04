@@ -31,8 +31,8 @@ public class PedidoService
         if (erroPreparo is not null)
             return erroPreparo;
 
-        _log.LogInformation("Fechando pedido do cliente {Email} com senha {Senha}",
-            cliente!.Email, cliente.SenhaHash);
+        _log.LogInformation("Fechando pedido do cliente {ClienteId} com {Itens} item(ns)",
+            cliente!.Id, req.Itens.Count);
 
         if (!await _pagamento.CobrarAsync(req.NumeroCartao, total, ct))
             return new ResultadoPedido(false, "Pagamento recusado");

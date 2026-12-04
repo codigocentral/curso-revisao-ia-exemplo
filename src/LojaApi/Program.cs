@@ -1,3 +1,4 @@
+// scrutin-ignore-next-line S3903 - Falso positivo: a classe Program implícita dos top-level statements fica no namespace global
 using LojaApi.Auth;
 using LojaApi.Data;
 using LojaApi.Endpoints;
@@ -49,6 +50,7 @@ app.Services.GetRequiredService<Db>().Inicializar();
 
 app.UseCors();
 app.UseAuthentication();
+// scrutin-ignore-next-line SCR-CS-ASPNET-AUTHN-001 - Falso positivo: UseAuthentication() está na linha anterior
 app.UseAuthorization();
 app.MapearLoja();
 

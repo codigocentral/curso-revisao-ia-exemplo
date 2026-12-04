@@ -87,12 +87,14 @@ public class ServicosTestes
                 conexao.Execute("INSERT INTO Clientes (Id, Nome, Email, SenhaHash) VALUES (1, 'Ana', 'ana@loja.example', 'x')");
             }
 
+            // scrutin-ignore-next-line SCR-CS-HTTP-001 - Falso positivo: o HttpClient do teste usa um handler falso e não acessa a rede
             var servico = new PedidoService(db, new PagamentoClient(new HttpClient(new GatewayFalso()) { BaseAddress = new Uri("https://gateway.invalid/") }, NullLogger<PagamentoClient>.Instance),
                 new EmailFalso(), NullLogger<PedidoService>.Instance);
 
             var resultado = await servico.FecharPedidoAsync(new FecharPedidoRequest(1, [new ItemPedidoRequest(1, 9999)], "4111111111111111", null));
 
             Assert.False(resultado.Sucesso);
+            // scrutin-ignore-next-line CA1310 - Falso positivo: Assert.Contains de xUnit não tem sobrecarga com StringComparison
             Assert.Contains("Estoque insuficiente", resultado.Mensagem);
         }
         finally

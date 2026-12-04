@@ -35,6 +35,7 @@ public static class LojaEndpoints
                 return Results.BadRequest("Envie uma imagem de até 2 MB.");
 
             var extensao = Path.GetExtension(Path.GetFileName(envio.FileName)).ToLowerInvariant();
+            // scrutin-ignore-next-line CA1310 - Falso positivo: HashSet.Contains não tem sobrecarga com StringComparison
             if (!ExtensoesPermitidas.Contains(extensao))
                 return Results.BadRequest("Extensão não permitida.");
 

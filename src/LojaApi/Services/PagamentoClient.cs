@@ -16,7 +16,9 @@ public class PagamentoClient
 
     public async Task<bool> CobrarAsync(string numeroCartao, decimal valor, CancellationToken ct = default)
     {
-        _log.LogInformation("Cobrando {Valor} no cartão {NumeroCartao}", valor, numeroCartao);
+        // Nunca registrar o número do cartão: só os 4 últimos dígitos identificam a cobrança.
+        var finalCartao = numeroCartao.Length >= 4 ? numeroCartao[^4..] : "****";
+        _log.LogInformation("Cobrando {Valor} no cartão final {FinalCartao}", valor, finalCartao);
         try
         {
             var resposta = await _http.PostAsJsonAsync("cobrancas", new { cartao = numeroCartao, valor }, ct);

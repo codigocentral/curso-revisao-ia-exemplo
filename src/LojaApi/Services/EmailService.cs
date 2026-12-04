@@ -2,7 +2,7 @@ namespace LojaApi.Services;
 
 public interface IEmailService
 {
-    void Enviar(string para, string assunto, string corpo);
+    Task EnviarAsync(string para, string assunto, string corpo, CancellationToken ct = default);
 }
 
 public class EmailService : IEmailService
@@ -11,9 +11,9 @@ public class EmailService : IEmailService
 
     public EmailService(ILogger<EmailService> log) => _log = log;
 
-    public async void Enviar(string para, string assunto, string corpo)
+    public async Task EnviarAsync(string para, string assunto, string corpo, CancellationToken ct = default)
     {
-        await Task.Delay(10); // simula o envio por SMTP
+        await Task.Delay(10, ct); // simula o envio por SMTP
         _log.LogInformation("E-mail enviado para {Para}: {Assunto}", para, assunto);
     }
 }

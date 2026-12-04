@@ -37,9 +37,9 @@ public static class LojaEndpoints
             return Results.Ok(new { token = tokens.GerarJwt(cliente.Id, cliente.Email) });
         });
 
-        app.MapPost("/pedidos", (FecharPedidoRequest req, PedidoService pedidos) =>
+        app.MapPost("/pedidos", async (FecharPedidoRequest req, PedidoService pedidos, CancellationToken ct) =>
         {
-            var resultado = pedidos.FecharPedido(req);
+            var resultado = await pedidos.FecharPedidoAsync(req, ct);
             return resultado.Sucesso ? Results.Ok(resultado) : Results.BadRequest(resultado);
         }).RequireAuthorization();
 

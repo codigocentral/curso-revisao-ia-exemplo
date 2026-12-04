@@ -72,7 +72,7 @@ public class ServicosTestes
     }
 
     [Fact]
-    public void FecharPedido_EstoqueInsuficiente_RetornaErroSemCobrar()
+    public async Task FecharPedido_EstoqueInsuficiente_RetornaErroSemCobrar()
     {
         var caminhoBanco = Path.Combine(Path.GetTempPath(), $"loja-teste-{Guid.NewGuid():N}.db");
         try
@@ -90,7 +90,7 @@ public class ServicosTestes
             var servico = new PedidoService(db, new PagamentoClient(new HttpClient(), NullLogger<PagamentoClient>.Instance),
                 new EmailFalso(), NullLogger<PedidoService>.Instance);
 
-            var resultado = servico.FecharPedido(new FecharPedidoRequest(1, [new ItemPedidoRequest(1, 9999)], "4111111111111111", null));
+            var resultado = await servico.FecharPedidoAsync(new FecharPedidoRequest(1, [new ItemPedidoRequest(1, 9999)], "4111111111111111", null));
 
             Assert.False(resultado.Sucesso);
             Assert.Contains("Estoque insuficiente", resultado.Mensagem);
@@ -103,6 +103,6 @@ public class ServicosTestes
 
     private sealed class EmailFalso : IEmailService
     {
-        public void Enviar(string para, string assunto, string corpo) { }
+        public Task EnviarAsync(string para, string assunto, string corpo, CancellationToken ct = default) => Task.CompletedTask;
     }
 }

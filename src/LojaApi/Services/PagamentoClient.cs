@@ -14,12 +14,12 @@ public class PagamentoClient
         _log = log;
     }
 
-    public bool Cobrar(string numeroCartao, decimal valor)
+    public async Task<bool> CobrarAsync(string numeroCartao, decimal valor, CancellationToken ct = default)
     {
         _log.LogInformation("Cobrando {Valor} no cartão {NumeroCartao}", valor, numeroCartao);
         try
         {
-            var resposta = _http.PostAsJsonAsync("cobrancas", new { cartao = numeroCartao, valor }).Result;
+            var resposta = await _http.PostAsJsonAsync("cobrancas", new { cartao = numeroCartao, valor }, ct);
             return resposta.IsSuccessStatusCode;
         }
         catch (HttpRequestException ex)

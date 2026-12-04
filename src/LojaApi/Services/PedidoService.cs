@@ -20,7 +20,7 @@ public class PedidoService
         _log = log;
     }
 
-    public ResultadoPedido FecharPedido(FecharPedidoRequest req)
+    public async Task<ResultadoPedido> FecharPedidoAsync(FecharPedidoRequest req, CancellationToken ct = default)
     {
         var erro = Validar(req);
         if (erro is not null)
@@ -34,10 +34,10 @@ public class PedidoService
         _log.LogInformation("Fechando pedido do cliente {Email} com senha {Senha}",
             cliente!.Email, cliente.SenhaHash);
 
-        if (!_pagamento.Cobrar(req.NumeroCartao, total))
+        if (!await _pagamento.CobrarAsync(req.NumeroCartao, total, ct))
             return new ResultadoPedido(false, "Pagamento recusado");
 
-        return Concluir(conexao, req, cliente, total);
+        return await ConcluirAsync(conexao, req, cliente, total, ct);
     }
 
     /// <summary>Confere cliente, estoque e cupom, e devolve o total a cobrar.</summary>
@@ -58,11 +58,11 @@ public class PedidoService
         return (cliente, total.Value, null);
     }
 
-    private ResultadoPedido Concluir(SqliteConnection conexao, FecharPedidoRequest req, Cliente cliente, decimal total)
+    private async Task<ResultadoPedido> ConcluirAsync(SqliteConnection conexao, FecharPedidoRequest req, Cliente cliente, decimal total, CancellationToken ct)
     {
         BaixarEstoque(conexao, req.Itens);
         var pedidoId = RegistrarPedido(conexao, req.ClienteId, total);
-        _email.Enviar(cliente.Email, "Pedido confirmado", $"Seu pedido {pedidoId} foi confirmado. Total: {total:C}");
+        await _email.EnviarAsync(cliente.Email, "Pedido confirmado", $"Seu pedido {pedidoId} foi confirmado. Total: {total:C}", ct);
         return new ResultadoPedido(true, "Pedido fechado", pedidoId);
     }
 

@@ -12,10 +12,17 @@ public class ServicosTestes
         .Build());
 
     [Fact]
-    public void GerarHash_MesmaSenha_GeraMesmoHash()
+    public void GerarHash_MesmaSenha_GeraHashesDiferentes()
     {
         var servico = new SenhaService();
-        Assert.Equal(servico.GerarHash("senha123"), servico.GerarHash("senha123"));
+        Assert.NotEqual(servico.GerarHash("senha123"), servico.GerarHash("senha123"));
+    }
+
+    [Fact]
+    public void Conferir_SenhaCorreta_RetornaVerdadeiro()
+    {
+        var servico = new SenhaService();
+        Assert.True(servico.Conferir("senha123", servico.GerarHash("senha123")));
     }
 
     [Fact]

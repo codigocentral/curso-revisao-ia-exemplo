@@ -1,15 +1,15 @@
-using System.Security.Cryptography;
-using System.Text;
+using Microsoft.AspNetCore.Identity;
 
 namespace LojaApi.Services;
 
+/// <summary>Hash de senha com PBKDF2 (salt aleatório e iterações) pelo PasswordHasher do ASP.NET Core.</summary>
 public class SenhaService
 {
-    public string GerarHash(string senha)
-    {
-        var bytes = MD5.HashData(Encoding.UTF8.GetBytes(senha));
-        return Convert.ToHexString(bytes);
-    }
+    private readonly PasswordHasher<object> _hasher = new();
+    private static readonly object Usuario = new();
 
-    public bool Conferir(string senha, string hash) => GerarHash(senha) == hash;
+    public string GerarHash(string senha) => _hasher.HashPassword(Usuario, senha);
+
+    public bool Conferir(string senha, string hash) =>
+        _hasher.VerifyHashedPassword(Usuario, hash, senha) != PasswordVerificationResult.Failed;
 }

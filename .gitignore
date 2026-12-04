@@ -1,0 +1,7 @@
+bin/
+obj/
+*.db
+.scrutin/
+.vs/
+TestResults/
+uploads/

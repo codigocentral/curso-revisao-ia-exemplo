@@ -8,7 +8,8 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<Db>();
-builder.Services.AddSingleton<TokenService>();
+var tokenService = new TokenService(builder.Configuration);
+builder.Services.AddSingleton(tokenService);
 builder.Services.AddSingleton<SenhaService>();
 builder.Services.AddSingleton<IEmailService, EmailService>();
 builder.Services.AddScoped<PedidoService>();
@@ -28,7 +29,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = false,
             ValidateIssuerSigningKey = false,
             RequireSignedTokens = false,
-            IssuerSigningKey = TokenService.ChaveDeAssinatura()
+            IssuerSigningKey = tokenService.ChaveDeAssinatura
         };
     });
 builder.Services.AddAuthorization();

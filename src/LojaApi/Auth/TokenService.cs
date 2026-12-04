@@ -7,13 +7,26 @@ namespace LojaApi.Auth;
 
 public class TokenService
 {
-    private const string ChaveJwt = "minha-chave-super-secreta-da-loja-2024-123456";
+    private readonly SymmetricSecurityKey _chave;
 
-    public static SymmetricSecurityKey ChaveDeAssinatura() => new(Encoding.UTF8.GetBytes(ChaveJwt));
+    /// <summary>
+    /// A chave de assinatura vem da configuração (user-secrets em desenvolvimento,
+    /// variável de ambiente Jwt__Chave em produção). Nunca fica no código.
+    /// </summary>
+    public TokenService(IConfiguration config)
+    {
+        var chave = config["Jwt:Chave"];
+        if (string.IsNullOrWhiteSpace(chave) || chave.Length < 32)
+            throw new InvalidOperationException(
+                "Configure Jwt:Chave com pelo menos 32 caracteres (user-secrets ou variável de ambiente Jwt__Chave).");
+        _chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(chave));
+    }
+
+    public SymmetricSecurityKey ChaveDeAssinatura => _chave;
 
     public string GerarJwt(int clienteId, string email)
     {
-        var credenciais = new SigningCredentials(ChaveDeAssinatura(), SecurityAlgorithms.HmacSha256);
+        var credenciais = new SigningCredentials(_chave, SecurityAlgorithms.HmacSha256);
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, clienteId.ToString()),

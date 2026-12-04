@@ -1,11 +1,16 @@
 using Xunit;
 using LojaApi.Auth;
 using LojaApi.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace LojaApi.Testes;
 
 public class ServicosTestes
 {
+    private static TokenService CriarTokenService() => new(new ConfigurationBuilder()
+        .AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:Chave"] = "chave-apenas-para-testes-0123456789abcdef" })
+        .Build());
+
     [Fact]
     public void GerarHash_MesmaSenha_GeraMesmoHash()
     {
@@ -24,7 +29,7 @@ public class ServicosTestes
     [Fact]
     public void GerarJwt_DeveGerarTokenComTresPartes()
     {
-        var token = new TokenService().GerarJwt(1, "ana@loja.example");
+        var token = CriarTokenService().GerarJwt(1, "ana@loja.example");
         Assert.Equal(3, token.Split('.').Length);
     }
 

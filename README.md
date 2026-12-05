@@ -9,6 +9,8 @@ decidir o que é problema de verdade e corrigir antes do merge.
 
 Para instalar o Scrutin Console: <https://get.scrutin.dev>
 
+**Versão mínima do Scrutin: 0.1.152** (o `scrutin diff` com as regras AST, a supressão por `// scrutin-ignore-next-line`, a opção `--fail-on` e a mesma gravidade do `scrutin local`). Confira com `scrutin --version`.
+
 ## O que tem no projeto
 
 ```
@@ -50,7 +52,7 @@ Em produção use variáveis de ambiente: `Jwt__Chave` e `Pagamento__ApiKey`.
 
 | Branch | O que é |
 | --- | --- |
-| `main` | O projeto com 12 problemas plantados. É o ponto de partida das aulas 4 e 5. |
+| `main` | O projeto com 12 problemas plantados. É o ponto de partida das aulas 4 e 6. |
 | `solucao` | Saindo de `main`, um commit por problema corrigido, cada um com sua tag. Termina com o CI de exemplo. |
 | `projeto-final` | Saindo de `solucao`, a feature "cupons de desconto", escrita como um PR de agente de IA. Revise antes de aceitar. |
 
@@ -65,11 +67,11 @@ Em produção use variáveis de ambiente: `Jwt__Chave` e `Pagamento__ApiKey`.
 | `aula-4-5` | 4.5 | Validação do token JWT ligada |
 | `aula-4-6` | 4.6 | Hash de senha com PasswordHasher |
 | `aula-4-7` | 4.7 | Token gerado com RandomNumberGenerator |
-| `aula-5-1` | 5.1 | Exceção deixa de ser engolida |
-| `aula-5-2` | 5.2 | Método que faz tudo vira métodos pequenos |
-| `aula-5-3` | 5.3 | Teste vazio vira teste de verdade |
-| `aula-5-4` | 5.4 | Sem `.Result` e sem `async void` |
-| `aula-5-5` | 5.5 | Log sem dado sensível |
+| `aula-6-1` | 6.1 | Exceção deixa de ser engolida |
+| `aula-6-2` | 6.2 | Método que faz tudo vira métodos pequenos |
+| `aula-6-3` | 6.3 | Teste vazio vira teste de verdade |
+| `aula-6-4` | 6.4 | Sem `.Result` e sem `async void` |
+| `aula-6-5` | 6.5 | Log sem dado sensível |
 | `ajuste-1`, `ajuste-2` | | Ruídos que sobram depois das correções e como decidir sobre cada um |
 | `ci-exemplo` | | GitLab CI e GitHub Actions que barram o merge por gravidade |
 
@@ -89,6 +91,11 @@ scrutin diff solucao --merge-base --changed-lines-only
 Para analisar o projeto inteiro pelo terminal: `scrutin local . --no-ai -r`.
 A tag `base-vazia` aponta para um commit sem arquivos, útil para o diff do projeto todo:
 `scrutin diff base-vazia main --metrics`.
+
+Para barrar por gravidade (código de saída 1 se achar critical, high ou medium), tanto o `local` quanto o `diff` aceitam `--fail-on critical,high,medium`.
+Sem essa opção o `diff` sai sempre com 0. O `diff` respeita `// scrutin-ignore-next-line`, como o `local`.
+
+Sobre a gravidade: o Scrutin só marca `critical` ou `high` o que ele consegue provar (um segredo com formato conhecido, por exemplo). O resto sai no máximo `medium`, mesmo quando o problema é sério. Por isso o CI do exemplo barra também em `medium`, e por isso você lê o código antes de decidir.
 
 ## Aviso
 

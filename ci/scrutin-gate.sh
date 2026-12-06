@@ -7,11 +7,16 @@
 #
 # O próprio Scrutin devolve código de saída 1 quando encontra apontamento nas gravidades
 # de BARRAR_EM (padrão: critical, high e medium) e 0 quando não encontra. Supressões marcadas no
-# código (scrutin suppressions add) são respeitadas.
+# código (scrutin suppressions add) são respeitadas. Dependência com vulnerabilidade conhecida
+# também barra, desde que a base do ecossistema esteja baixada (passo abaixo).
 set -euo pipefail
 
 BASE="${1:-}"
 BARRAR_EM="${BARRAR_EM:-critical,high,medium}"
+
+# Base local de vulnerabilidades das dependências (OSV). O Scrutin descobre pelos lockfiles
+# do projeto quais baixar (aqui, NuGet, ~5 MB). Sem ela as dependências não são conferidas.
+scrutin vulndb download --path . --no-banner
 
 if [[ -z "$BASE" ]]; then
   scrutin local . --no-ai --no-banner -r --fail-on "$BARRAR_EM" -o terminal

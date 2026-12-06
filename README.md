@@ -9,7 +9,7 @@ decidir o que é problema de verdade e corrigir antes do merge.
 
 Para instalar o Scrutin Console: <https://get.scrutin.dev>
 
-**Versão mínima do Scrutin: 0.1.152** (o `scrutin diff` com as regras AST, a supressão por `// scrutin-ignore-next-line`, a opção `--fail-on` e a mesma gravidade do `scrutin local`). Confira com `scrutin --version`.
+**Versão mínima do Scrutin: 0.1.153** (o `scrutin diff` com as regras AST, a supressão por `// scrutin-ignore-next-line`, a opção `--fail-on`, a mesma gravidade do `scrutin local` e a base local de vulnerabilidades das dependências). Confira com `scrutin --version`.
 
 ## O que tem no projeto
 
@@ -38,6 +38,15 @@ dotnet run --project src/LojaApi
 
 A API sobe em `http://localhost:5000` (ou na porta que o `dotnet run` mostrar) e cria o arquivo `loja.db` sozinha.
 
+O projeto guarda as versões exatas das dependências em `packages.lock.json`. Para o Scrutin conferir essas dependências
+contra as vulnerabilidades conhecidas, baixe uma vez a base do NuGet (~5 MB, fica no seu computador):
+
+```bash
+scrutin vulndb download --path .
+```
+
+No Scrutin Console, ele pergunta se quer baixar a base ao abrir o projeto.
+
 Na branch `solucao` (e em `projeto-final`) os segredos não ficam mais no código. Configure uma vez, em desenvolvimento:
 
 ```bash
@@ -52,7 +61,7 @@ Em produção use variáveis de ambiente: `Jwt__Chave` e `Pagamento__ApiKey`.
 
 | Branch | O que é |
 | --- | --- |
-| `main` | O projeto com 12 problemas plantados. É o ponto de partida das aulas 4 e 6. |
+| `main` | O projeto com 13 problemas plantados. É o ponto de partida das aulas 4 e 6. |
 | `solucao` | Saindo de `main`, um commit por problema corrigido, cada um com sua tag. Termina com o CI de exemplo. |
 | `projeto-final` | Saindo de `solucao`, a feature "cupons de desconto", escrita como um PR de agente de IA. Revise antes de aceitar. |
 
@@ -67,6 +76,7 @@ Em produção use variáveis de ambiente: `Jwt__Chave` e `Pagamento__ApiKey`.
 | `aula-4-5` | 4.5 | Validação do token JWT ligada |
 | `aula-4-6` | 4.6 | Hash de senha com PasswordHasher |
 | `aula-4-7` | 4.7 | Token gerado com RandomNumberGenerator |
+| `aula-4-8` | 4.8 | Dependência vulnerável: SQLite nativo atualizado e alerta do NuGet de volta |
 | `aula-6-1` | 6.1 | Exceção deixa de ser engolida |
 | `aula-6-2` | 6.2 | Método que faz tudo vira métodos pequenos |
 | `aula-6-3` | 6.3 | Teste vazio vira teste de verdade |

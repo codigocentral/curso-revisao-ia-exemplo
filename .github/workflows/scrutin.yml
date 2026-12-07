@@ -11,7 +11,7 @@ jobs:
   scrutin:
     runs-on: ubuntu-latest
     env:
-      SCRUTIN_VERSION: "0.1.153"
+      SCRUTIN_VERSION: "0.1.155"
       SCRUTIN_SETUP: cli
       SCRUTIN_INSTALL_DIR: ${{ github.workspace }}/.scrutin-bin
     steps:

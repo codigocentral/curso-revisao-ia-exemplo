@@ -9,7 +9,7 @@ decidir o que é problema de verdade e corrigir antes do merge.
 
 Para instalar o Scrutin Console: <https://get.scrutin.dev>
 
-**Versão mínima do Scrutin: 0.1.153** (o `scrutin diff` com as regras AST, a supressão por `// scrutin-ignore-next-line`, a opção `--fail-on`, a mesma gravidade do `scrutin local` e a base local de vulnerabilidades das dependências). Confira com `scrutin --version`.
+**Versão mínima do Scrutin: 0.1.155** (a base local de vulnerabilidades das dependências, e o `scrutin diff` com o mesmo resultado do `scrutin local`: regras AST, gravidade, corte de ruído, dependências, `// scrutin-ignore-next-line` e `--fail-on`). Confira com `scrutin --version`.
 
 ## O que tem no projeto
 
@@ -38,8 +38,9 @@ dotnet run --project src/LojaApi
 
 A API sobe em `http://localhost:5000` (ou na porta que o `dotnet run` mostrar) e cria o arquivo `loja.db` sozinha.
 
-O projeto guarda as versões exatas das dependências em `packages.lock.json`. Para o Scrutin conferir essas dependências
-contra as vulnerabilidades conhecidas, baixe uma vez a base do NuGet (~5 MB, fica no seu computador):
+O projeto guarda as versões exatas das dependências em `packages.lock.json`, e o Scrutin as confere contra as
+vulnerabilidades conhecidas. Sem base local, ele consulta a API pública do OSV pela internet (e avisa). Para conferir
+sem a lista de dependências sair do seu computador, baixe uma vez a base do NuGet (~5 MB):
 
 ```bash
 scrutin vulndb download --path .

@@ -7,9 +7,10 @@ O código foi escrito como um assistente de IA costuma escrever: compila, roda, 
 Mas há problemas escondidos de propósito. A tarefa do curso é abrir este projeto no Scrutin, ler os apontamentos,
 decidir o que é problema de verdade e corrigir antes do merge.
 
-Para instalar o Scrutin Console: <https://get.scrutin.dev>
+O curso inteiro é feito no **Scrutin Console**, no editor e no navegador. Você não precisa digitar nenhum comando.
 
-**Versão mínima do Scrutin: 0.1.155** (a base local de vulnerabilidades das dependências, e o `scrutin diff` com o mesmo resultado do `scrutin local`: regras AST, gravidade, corte de ruído, dependências, `// scrutin-ignore-next-line` e `--fail-on`). Confira com `scrutin --version`.
+- Scrutin Console (instala o agente junto): <https://get.scrutin.dev>. Versão mínima do agente: **0.1.155**.
+- Editor: VS Code com a extensão C# Dev Kit (ou o Visual Studio). Para os ataques das aulas 4.3 a 4.5, a extensão REST Client.
 
 ## O que tem no projeto
 
@@ -26,34 +27,38 @@ testes/LojaApi.Testes/       testes xUnit
 Rotas principais: `GET /produtos?busca=`, `POST /clientes`, `POST /login`, `POST /pedidos` (exige token),
 `POST /produtos/fotos` (upload).
 
-## Como rodar
+## Como baixar e rodar
 
 Precisa do .NET SDK 10 (o `global.json` fixa a versão).
 
-```bash
-dotnet build
-dotnet test
-dotnet run --project src/LojaApi
-```
+1. **Baixe o projeto pelo editor.** No VS Code, abra a paleta de comandos (Ctrl+Shift+P, ou Cmd+Shift+P no Mac),
+   escolha "Git: Clone" e cole o endereço `https://github.com/codigocentral/curso-revisao-ia-exemplo.git`. Abra a pasta quando ele perguntar.
+2. **Rode a API.** Aperte F5. A API sobe em `http://localhost:5000` e cria o arquivo `loja.db` sozinha.
+   Confira no navegador: <http://localhost:5000/produtos>.
+3. **Rode os testes** pelo painel Testes do editor (o ícone do frasco).
+4. **Abra no Scrutin.** No Scrutin Console, "Adicionar pasta", escolha a pasta da LojaApi e clique em "Scrutinar".
 
-A API sobe em `http://localhost:5000` (ou na porta que o `dotnet run` mostrar) e cria o arquivo `loja.db` sozinha.
+No Mac, se o navegador mostrar um 403 vazio em `localhost:5000`, a API não está rodando: quem responde nessa porta é o
+Receptor AirPlay do macOS.
 
 O projeto guarda as versões exatas das dependências em `packages.lock.json`, e o Scrutin as confere contra as
 vulnerabilidades conhecidas. Sem base local, ele consulta a API pública do OSV pela internet (e avisa). Para conferir
-sem a lista de dependências sair do seu computador, baixe uma vez a base do NuGet (~5 MB):
+sem a lista de dependências sair do seu computador, baixe uma vez a base do NuGet (~5 MB): no Console, Projetos ›
+"Bases de vulnerabilidades" › C#/.NET › "Baixar". O Console também pergunta se quer baixar a base ao abrir o projeto.
 
-```bash
-scrutin vulndb download --path .
-```
+Da tag `aula-4-1` em diante (e nas branches `solucao` e `projeto-final`) os segredos não ficam mais no código, e a API
+só sobe com eles configurados. Configure uma vez, em desenvolvimento, nos user-secrets do projeto `src/LojaApi`:
 
-No Scrutin Console, ele pergunta se quer baixar a base ao abrir o projeto.
+- Visual Studio: botão direito no projeto › "Gerenciar Segredos do Usuário".
+- VS Code: a extensão ".NET Core User Secrets", que põe a mesma opção no botão direito do `.csproj`.
 
-Na branch `solucao` (e em `projeto-final`) os segredos não ficam mais no código. Configure uma vez, em desenvolvimento:
+O arquivo que abre fica assim:
 
-```bash
-cd src/LojaApi
-dotnet user-secrets set "Jwt:Chave" "uma-chave-longa-com-pelo-menos-32-caracteres"
-dotnet user-secrets set "Pagamento:ApiKey" "chave-de-teste"
+```json
+{
+  "Jwt:Chave": "uma-chave-longa-com-pelo-menos-32-caracteres",
+  "Pagamento:ApiKey": "chave-de-teste"
+}
 ```
 
 Em produção use variáveis de ambiente: `Jwt__Chave` e `Pagamento__ApiKey`.
@@ -86,27 +91,43 @@ Em produção use variáveis de ambiente: `Jwt__Chave` e `Pagamento__ApiKey`.
 | `ajuste-1`, `ajuste-2` | | Ruídos que sobram depois das correções e como decidir sobre cada um |
 | `ci-exemplo` | | GitLab CI e GitHub Actions que barram o merge por gravidade |
 
-Para ver o que uma aula mudou: `git show aula-4-3`. Para voltar ao estado antes dela: `git checkout aula-4-3~1`.
+Para ver o que uma aula mudou, abra o commit da tag no GitHub, por exemplo <https://github.com/codigocentral/curso-revisao-ia-exemplo/commit/aula-4-3>.
+Para ir a uma tag no seu computador, clique no nome da branch na barra de baixo do VS Code e escolha a tag na lista.
 
 ## Como usar nas aulas
 
-1. Faça checkout de `main` e abra a pasta no Scrutin. Anote o que ele aponta e decida o que é real.
+1. Fique na branch `main` e scrutine a pasta no Console. Anote o que ele aponta e decida o que é real.
 2. Tente corrigir cada problema por conta própria antes de olhar a tag da aula.
-3. Compare o seu resultado com `git diff main solucao` ou com a tag da aula.
-4. No projeto final, faça checkout de `projeto-final` e revise só o que mudou em relação a `solucao`:
+3. Compare o seu resultado com a tag da aula ou com todas as correções de uma vez: <https://github.com/codigocentral/curso-revisao-ia-exemplo/compare/main...solucao>.
+4. No projeto final, troque para a branch `projeto-final` e revise só o que mudou em relação a `solucao`. Leia o PR em
+   <https://github.com/codigocentral/curso-revisao-ia-exemplo/compare/solucao...projeto-final> e, no Console, abra Revisões › "Mudanças locais" com:
+   - "Comparar com": `solucao`
+   - "O que revisar": "Somente commits da branch"
+   - "Somente linhas alteradas": ligado
 
-```bash
-scrutin diff solucao --merge-base --changed-lines-only
-```
-
-Para analisar o projeto inteiro pelo terminal: `scrutin local . --no-ai -r`.
-A tag `base-vazia` aponta para um commit sem arquivos, útil para o diff do projeto todo:
-`scrutin diff base-vazia main --metrics`.
-
-Para barrar por gravidade (código de saída 1 se achar critical, high ou medium), tanto o `local` quanto o `diff` aceitam `--fail-on critical,high,medium`.
-Sem essa opção o `diff` sai sempre com 0. O `diff` respeita `// scrutin-ignore-next-line`, como o `local`.
+O pipeline das aulas 7.3 e 7.4 (tag `ci-exemplo`) barra o merge quando o Scrutin acha um problema critical, high ou
+medium. O comando fica dentro do arquivo do pipeline, e quem roda é o servidor de CI.
 
 Sobre a gravidade: o Scrutin só marca `critical` ou `high` o que ele consegue provar (um segredo com formato conhecido, por exemplo). O resto sai no máximo `medium`, mesmo quando o problema é sério. Por isso o CI do exemplo barra também em `medium`, e por isso você lê o código antes de decidir.
+
+## Prefere o terminal?
+
+Nada aqui é necessário para o curso. Para quem gosta do terminal, os mesmos passos:
+
+| Na tela | No terminal |
+| --- | --- |
+| Clonar pelo VS Code | `git clone https://github.com/codigocentral/curso-revisao-ia-exemplo.git` |
+| F5 e painel Testes | `dotnet run --project src/LojaApi` e `dotnet test` |
+| Trocar de branch ou tag | `git switch solucao` ou `git switch --detach aula-4-3` |
+| Console › Scrutinar | `scrutin local . -r` |
+| Console › Baixar a base do NuGet | `scrutin vulndb download --path .` |
+| Gerenciar Segredos do Usuário | `dotnet user-secrets set "Jwt:Chave" "<32+ caracteres>"` (na pasta `src/LojaApi`) |
+| Console › Mudanças locais (projeto final) | `scrutin diff solucao --merge-base --changed-lines-only` |
+| O comando do pipeline | `scrutin local . --no-ai -r --fail-on critical,high,medium` |
+
+Confira a versão do agente com `scrutin --version`. A tag `base-vazia` aponta para um commit sem arquivos, útil para o
+diff do projeto todo: `scrutin diff base-vazia main --metrics`. Sem `--fail-on`, o `diff` sai sempre com 0. Os dois
+comandos respeitam `// scrutin-ignore-next-line`.
 
 ## Aviso
 
